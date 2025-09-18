@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Box - Project Documents - Dropit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #547792;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Hide scrollbar for webkit browsers */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* Hide scrollbar for Firefox */
+        html {
+            scrollbar-width: none;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: rgba(33, 52, 72, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(148, 180, 193, 0.3);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+        }
+
+        .logo svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .site-name {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .edit-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Back Button */
+        .back-button {
+            margin-bottom: 1rem;
+        }
+
+        .back-btn {
+            padding: 0.7rem 1.5rem;
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Page Header */
+        .page-header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(33, 52, 72, 0.15);
+            border: 1px solid rgba(148, 180, 193, 0.25);
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            color: #213448;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .page-subtitle {
+            color: #547792;
+            font-size: 1rem;
+        }
+
+        /* Edit Form */
+        .edit-form-section {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(33, 52, 72, 0.15);
+            border: 1px solid rgba(148, 180, 193, 0.25);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            color: #213448;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid rgba(148, 180, 193, 0.3);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            background: white;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .privacy-options {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .privacy-option {
+            flex: 1;
+            min-width: 200px;
+            padding: 1rem;
+            border: 2px solid rgba(148, 180, 193, 0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .privacy-option:hover {
+            border-color: #94B4C1;
+        }
+
+        .privacy-option.selected,
+        .privacy-option:has(input[type="radio"]:checked) {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.05);
+        }
+
+        .privacy-option:has(input[type="radio"]:checked) .privacy-title {
+            color: #2e7d32;
+        }
+
+        .privacy-option input[type="radio"] {
+            display: none;
+        }
+
+        .privacy-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .privacy-title {
+            color: #213448;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .privacy-description {
+            color: #94B4C1;
+            font-size: 0.85rem;
+        }
+
+        .privacy-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .privacy-icon.private {
+            color: #FF9800;
+        }
+
+        .privacy-icon.shared {
+            color: #2196F3;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #547792;
+            border: 2px solid #94B4C1;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(148, 180, 193, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: #f44336;
+            border: 2px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(244, 67, 54, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Current Info Display */
+        .current-info {
+            background: rgba(148, 180, 193, 0.1);
+            border: 1px solid rgba(148, 180, 193, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .current-info h3 {
+            color: #213448;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-label {
+            color: #547792;
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: #213448;
+        }
+
+        /* Footer Styles */
+        .footer {
+            background: rgba(33, 52, 72, 0.8);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(148, 180, 193, 0.3);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-info {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-info a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-info a:hover {
+            color: white;
+        }
+
+        .creator {
+            font-weight: 500;
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .site-name {
+                font-size: 1.5rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .privacy-options {
+                flex-direction: column;
+            }
+
+            .privacy-option {
+                min-width: auto;
+            }
+
+            .form-actions {
+                justify-content: center;
+                flex-direction: column;
+            }
+
+            .btn {
+                justify-content: center;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-info {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="{% url "dashboard" %}" style="display: flex; align-items: center; gap: 1rem; text-decoration: none;">
+                <div class="logo">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Folder/Box -->
+                        <rect x="25" y="40" width="50" height="35" rx="3" fill="white" stroke="#94B4C1" stroke-width="2"/>
+                        <!-- Folder tab -->
+                        <rect x="25" y="35" width="20" height="8" rx="2" fill="#94B4C1"/>
+                        <!-- Files inside -->
+                        <rect x="30" y="48" width="12" height="2" fill="#547792"/>
+                        <rect x="30" y="53" width="16" height="2" fill="#547792"/>
+                        <rect x="30" y="58" width="10" height="2" fill="#547792"/>
+                        <!-- Drop arrow -->
+                        <path d="M60 20 L60 30 M56 26 L60 30 L64 26" 
+                              stroke="white" 
+                              stroke-width="2" 
+                              stroke-linecap="round" 
+                              fill="none"/>
+                    </svg>
+                </div>
+                <span class="site-name">dropit</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="edit-container">
+            <!-- Back Button -->
+            <div class="back-button">
+                <a href="{% url 'box' box.box_id %}" class="back-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
+                    </svg>
+                    Back to Box
+                </a>
+            </div>
+
+            <!-- Page Header -->
+            <section class="page-header">
+                <h1 class="page-title">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+                    </svg>
+                    Edit Box Information
+                </h1>
+                <p class="page-subtitle">Modify the basic information and settings for your box.</p>
+            </section>
+
+            <!-- Edit Form -->
+            <section class="edit-form-section">
+                <!-- Current Information -->
+                <div class="current-info">
+                    <h3>Current Box Information</h3>
+                    {% if box %}
+                        <div class="info-item">
+                            <span class="info-label">Name:</span>
+                            <span class="info-value">{{ box.box_name }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Privacy:</span>
+                            <span class="info-value">
+                                {% if box.box_privacy == "private" %}
+                                    🔒 Private
+                                {% else %}
+                                    🌐 Shared
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Created:</span>
+                            <span class="info-value">{{ box.creation_date|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Last Modified:</span>
+                            <span class="info-value">{{ box.last_modification_date|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Files:</span>
+                            <span class="info-value">{{ box.file_count }} files</span>
+                        </div>
+                    {% else %}
+                        <div class="info-item">
+                            <span class="info-value">Box not found or you don't have permission to edit it.</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <form id="editBoxForm" action="{% url 'edit-box' box.box_id %}" method="post">
+                    {% csrf_token %}
+                    <!-- Box Name -->
+                    <div class="form-group">
+                        <label class="form-label" for="boxName">Box Name</label>
+                        <input 
+                            type="text" 
+                            id="boxName" 
+                            name="box_name" 
+                            class="form-input" 
+                            value="{% if box %}{{ box.box_name }}{% endif %}"
+                            required
+                            maxlength="255"
+                        >
+                    </div>
+
+                    <!-- Box Description -->
+                    <div class="form-group">
+                        <label class="form-label" for="boxDescription">Description</label>
+                        <textarea 
+                            id="boxDescription" 
+                            name="box_description" 
+                            class="form-input form-textarea" 
+                            placeholder="Enter a description for this box..."
+                            maxlength="1000"
+                        >{% if box %}{{ box.description }}{% endif %}</textarea>
+                    </div>
+
+                    <!-- Privacy Settings -->
+                    <div class="form-group">
+                        <label class="form-label">Privacy Settings</label>
+                        <div class="privacy-options">
+                            <!-- Private Option -->
+                            <label class="privacy-option {% if not box or box.box_privacy == 'private' %}selected{% endif %}">
+                                <input type="radio" name="box_privacy" value="private" 
+                                       {% if not box or box.box_privacy == 'private' %}checked{% endif %}>
+                                <div class="privacy-header">
+                                    <svg class="privacy-icon private" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/>
+                                    </svg>
+                                    <span class="privacy-title">Private</span>
+                                </div>
+                                <p class="privacy-description">Only you can view this box.</p>
+                            </label>
+
+                            <!-- Shared Option -->
+                            <label class="privacy-option {% if box and box.box_privacy == 'shared' %}selected{% endif %}">
+                                <input type="radio" name="box_privacy" value="shared"
+                                       {% if box and box.box_privacy == 'shared' %}checked{% endif %}>
+                                <div class="privacy-header">
+                                    <svg class="privacy-icon shared" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12,5.5A3.5,3.5 0 0,1 15.5,9A3.5,3.5 0 0,1 12,12.5A3.5,3.5 0 0,1 8.5,9A3.5,3.5 0 0,1 12,5.5M5,8C5.56,8 6.08,8.15 6.53,8.42C6.38,9.85 6.8,11.27 7.66,12.38C7.16,13.34 6.16,14 5,14A3,3 0 0,1 2,11A3,3 0 0,1 5,8M19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14C17.84,14 16.84,13.34 16.34,12.38C17.2,11.27 17.62,9.85 17.47,8.42C17.92,8.15 18.44,8 19,8M5.5,18.25C5.5,16.18 8.41,14.5 12,14.5C15.59,14.5 18.5,16.18 18.5,18.25V20H5.5V18.25Z"/>
+                                    </svg>
+                                    <span class="privacy-title">Shared</span>
+                                </div>
+                                <p class="privacy-description">Can have collaborators who contribute to this box.</p>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <a href="{% url 'box' box.box_id %}" class="btn btn-secondary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                            </svg>
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/>
+                            </svg>
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-info">
+                <a href="{% url "about" %}">About Dropit</a>
+            </div>
+            <div class="creator">
+                Created by <strong><a href="https://codeforces.com/profile/sparse_brainer" target="_blank" style="color: white; text-decoration: none;">sparse_brainer</a></strong>
+            </div>
+        </div>
+    </footer>
+
+
+</body>
+</html>

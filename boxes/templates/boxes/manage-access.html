@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Access - Project Documents - Dropit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #547792;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Hide scrollbar for webkit browsers */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+        
+        /* Hide scrollbar for Firefox */
+        html {
+            scrollbar-width: none;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: rgba(33, 52, 72, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(148, 180, 193, 0.3);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+        }
+
+        .logo svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .site-name {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .access-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(33, 52, 72, 0.15);
+            border: 1px solid rgba(148, 180, 193, 0.25);
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            color: #213448;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: #547792;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .box-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(148, 180, 193, 0.1);
+            border-radius: 8px;
+        }
+
+        .box-icon {
+            width: 32px;
+            height: 32px;
+            color: #547792;
+        }
+
+        .box-name {
+            color: #213448;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Give Access Section */
+        .give-access-section {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(33, 52, 72, 0.15);
+            border: 1px solid rgba(148, 180, 193, 0.25);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            color: #213448;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .access-form {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .form-label {
+            display: block;
+            color: #213448;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid rgba(148, 180, 193, 0.3);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .give-access-btn {
+            padding: 0.8rem 1.5rem;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .give-access-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Access List Section */
+        .access-list-section {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(33, 52, 72, 0.15);
+            border: 1px solid rgba(148, 180, 193, 0.25);
+        }
+
+        .access-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .access-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: white;
+            border: 2px solid rgba(148, 180, 193, 0.2);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .access-item:hover {
+            border-color: #94B4C1;
+            box-shadow: 0 4px 12px rgba(33, 52, 72, 0.08);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #547792;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            color: #213448;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .user-role {
+            color: #94B4C1;
+            font-size: 0.85rem;
+        }
+
+        .access-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .remove-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            color: #f44336;
+            border: 2px solid rgba(244, 67, 54, 0.3);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .remove-btn:hover {
+            background: rgba(244, 67, 54, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .owner-badge {
+            padding: 0.3rem 0.8rem;
+            background: rgba(76, 175, 80, 0.1);
+            color: #4CAF50;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Back Button */
+        .back-button {
+            margin-bottom: 1rem;
+        }
+
+        .back-btn {
+            padding: 0.7rem 1.5rem;
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #94B4C1;
+        }
+
+        .empty-state h3 {
+            color: #213448;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Footer Styles */
+        .footer {
+            background: rgba(33, 52, 72, 0.8);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(148, 180, 193, 0.3);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-info {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-info a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-info a:hover {
+            color: white;
+        }
+
+        .creator {
+            font-weight: 500;
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .site-name {
+                font-size: 1.5rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .access-form {
+                flex-direction: column;
+            }
+
+            .form-group {
+                min-width: auto;
+            }
+
+            .access-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .access-actions {
+                justify-content: center;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-info {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="{% url "dashboard" %}" style="display: flex; align-items: center; gap: 1rem; text-decoration: none;">
+                <div class="logo">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Folder/Box -->
+                        <rect x="25" y="40" width="50" height="35" rx="3" fill="white" stroke="#94B4C1" stroke-width="2"/>
+                        <!-- Folder tab -->
+                        <rect x="25" y="35" width="20" height="8" rx="2" fill="#94B4C1"/>
+                        <!-- Files inside -->
+                        <rect x="30" y="48" width="12" height="2" fill="#547792"/>
+                        <rect x="30" y="53" width="16" height="2" fill="#547792"/>
+                        <rect x="30" y="58" width="10" height="2" fill="#547792"/>
+                        <!-- Drop arrow -->
+                        <path d="M60 20 L60 30 M56 26 L60 30 L64 26" 
+                              stroke="white" 
+                              stroke-width="2" 
+                              stroke-linecap="round" 
+                              fill="none"/>
+                    </svg>
+                </div>
+                <span class="site-name">dropit</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="access-container">
+            <!-- Back Button -->
+            <div class="back-button">
+                <a href="{% url 'box' box.box_id %}" class="back-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
+                    </svg>
+                    Back to Box
+                </a>
+            </div>
+
+            <!-- Page Header -->
+            <section class="page-header">
+                <h1 class="page-title">Manage Access</h1>
+                <p class="page-subtitle">Control who has access to your box and manage user permissions.</p>
+                <div class="box-info">
+                    <svg class="box-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"/>
+                    </svg>
+                    <span class="box-name">{{box.box_name}}</span>
+                </div>
+            </section>
+
+            <!-- Give Access Section -->
+            <section class="give-access-section">
+                <h2 class="section-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15,14C12.33,14 7,15.33 7,18V20H23V18C23,15.33 17.67,14 15,14M6,10V7H4V10H1V12H4V15H6V12H9V10M15,12A4,4 0 0,0 19,8A4,4 0 0,0 15,4A4,4 0 0,0 11,8A4,4 0 0,0 15,12Z"/>
+                    </svg>
+                    Give Access to User
+                </h2>
+                <form class="access-form" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_access">
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            class="form-input" 
+                            placeholder="Enter exact username" 
+                            required
+                        >
+                    </div>
+                    <button type="submit" class="give-access-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                        </svg>
+                        Give Access
+                    </button>
+                </form>
+            </section>
+
+            <!-- Access List Section -->
+            <section class="access-list-section">
+                <h2 class="section-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,5.5A3.5,3.5 0 0,1 15.5,9A3.5,3.5 0 0,1 12,12.5A3.5,3.5 0 0,1 8.5,9A3.5,3.5 0 0,1 12,5.5M5,8C5.56,8 6.08,8.15 6.53,8.42C6.38,9.85 6.8,11.27 7.66,12.38C7.16,13.34 6.16,14 5,14A3,3 0 0,1 2,11A3,3 0 0,1 5,8M19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14C17.84,14 16.84,13.34 16.34,12.38C17.2,11.27 17.62,9.85 17.47,8.42C17.92,8.15 18.44,8 19,8M5.5,18.25C5.5,16.18 8.41,14.5 12,14.5C15.59,14.5 18.5,16.18 18.5,18.25V20H5.5V18.25Z"/>
+                    </svg>
+                    Users with Access ({{users_with_access|length|add:1}})
+                </h2>
+                <div class="access-list" id="accessList">
+                    <!-- Owner -->
+                    <div class="access-item">
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                {% if box_owner %}
+                                    {{box_owner|slice:":2"|upper}}
+                                {% else %}
+                                    OW
+                                {% endif %}
+                            </div>
+                            <div class="user-details">
+                                <div class="user-name">{{box_owner}}</div>
+                                <div class="user-role">Box Owner</div>
+                            </div>
+                        </div>
+                        <div class="access-actions">
+                            <div class="owner-badge">Owner</div>
+                        </div>
+                    </div>
+
+                    <!-- Users with access -->
+                    {% for user_access in users_with_access %}
+                    <div class="access-item">
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                {% if user_access.0 %}
+                                    {{user_access.0|slice:":2"|upper}}
+                                {% else %}
+                                    U
+                                {% endif %}
+                            </div>
+                            <div class="user-details">
+                                <div class="user-name">{{user_access.0}}</div>
+                                <div class="user-role">Collaborator</div>
+                            </div>
+                        </div>
+                        <div class="access-actions">
+                            <form method="post" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="remove_access">
+                                <input type="hidden" name="username" value="{{user_access.0}}">
+                                <button type="submit" class="remove-btn" onclick="return confirm('Are you sure you want to remove access for {{user_access.0}}?')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
+                                    </svg>
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-info">
+                <a href="{% url "about" %}">About Dropit</a>
+            </div>
+            <div class="creator">
+                Created by <strong><a href="https://codeforces.com/profile/sparse_brainer" target="_blank" style="color: white; text-decoration: none;">sparse_brainer</a></strong>
+            </div>
+        </div>
+    </footer>
+
+
+</body>
+</html>
